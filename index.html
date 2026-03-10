@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>岗位详情-全景一页版</title>
+    <style>
+        /* 基础环境 */
+        body {
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .trigger-btn {
+            padding: 10px 20px;
+            background: #409eff;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* 弹窗遮罩 */
+        .modal-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        /* 弹窗容器 - 核心优化点：加宽、限高、无滚动 */
+        .modal-content {
+            background: #fff;
+            width: 1000px; /* 进一步加宽利用横向空间 */
+            max-width: 95vw;
+            border-radius: 8px;
+            overflow: hidden; /* 彻底杜绝滚动条 */
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        /* 顶部标题栏 */
+        .modal-header {
+            padding: 15px 25px;
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .job-title-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .job-name { font-size: 20px; font-weight: bold; color: #303133; }
+        .job-salary { font-size: 20px; font-weight: bold; color: #f56c6c; }
+
+        /* 核心信息横向条 */
+        .meta-bar {
+            background: #f8f9fb;
+            padding: 12px 25px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .meta-item { font-size: 13px; color: #606266; }
+        .meta-item b { color: #303133; margin-right: 4px; }
+
+        /* 主内容区 - 左右分栏 */
+        .main-grid {
+            padding: 20px 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 左右等分 */
+            gap: 40px;
+        }
+
+        .section-box h4 {
+            font-size: 15px;
+            color: #409eff;
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-box h4::before {
+            content: "";
+            width: 3px;
+            height: 14px;
+            background: #409eff;
+            margin-right: 8px;
+        }
+
+        .text-list {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #555;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .text-list li {
+            margin-bottom: 6px;
+            padding-left: 12px;
+            position: relative;
+        }
+
+        .text-list li::after {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #ddd;
+        }
+
+        /* 底部信息与按钮 */
+        .modal-footer {
+            padding: 15px 25px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafafa;
+        }
+
+        .bottom-tags { display: flex; gap: 15px; font-size: 12px; color: #999; }
+
+        .close-btn {
+            background: #409eff;
+            color: #fff;
+            border: none;
+            padding: 7px 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="trigger-btn" onclick="toggleModal(true)">点击查看岗位详情 (全屏预览)</div>
+
+    <div id="modal" class="modal-mask" onclick="toggleModal(false)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            
+            <div class="modal-header">
+                <div class="job-title-row">
+                    <span class="job-name">储能系统集成工程师</span>
+                    <span class="job-salary">23,000 元/月</span>
+                </div>
+                <span style="cursor:pointer; color:#ccc; font-size:24px" onclick="toggleModal(false)">&times;</span>
+            </div>
+
+            <div class="meta-bar">
+                <div class="meta-item"><b>企业：</b>北京海博思创科技股份有限公司</div>
+                <div class="meta-item"><b>学历：</b>硕士</div>
+                <div class="meta-item"><b>人数：</b>2人</div>
+                <div class="meta-item"><b>类型：</b>专业技术类</div>
+                <div class="meta-item"><b>规模：</b>100-499人</div>
+            </div>
+
+            <div class="main-grid">
+                <div class="section-box">
+                    <h4>岗位职责</h4>
+                    <ul class="text-list">
+                        <li>深度掌握电池特性，负责储能系统全生命周期设计与优化。</li>
+                        <li>指导多专业团队进行系统集成，编写高标准设计文档。</li>
+                        <li>解决生产、安装、调试过程中的复杂技术难题。</li>
+                        <li>持续进行技术创新，提升系统性能和安全性。</li>
+                    </ul>
+                </div>
+                <div class="section-box">
+                    <h4>任职要求</h4>
+                    <ul class="text-list">
+                        <li>具有卓越的沟通协调和项目管理能力。</li>
+                        <li>3年以上储能系统或电池相关研发经验。</li>
+                        <li>精通储能系统架构和前沿技术知识。</li>
+                        <li>具备扎实的理论基础和丰富的现场经验。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <div class="bottom-tags">
+                    <span>细分领域：储能电站工程设计</span>
+                    <span>|</span>
+                    <span>产业关联：较强</span>
+                </div>
+                <button class="close-btn" onclick="toggleModal(false)">确认并关闭</button>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        function toggleModal(show) {
+            document.getElementById('modal').style.display = show ? 'flex' : 'none';
+        }
+    </script>
+</body>
+</html>
